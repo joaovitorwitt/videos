@@ -2,25 +2,21 @@
 
 Repositório dos vídeos de ciência da computação, física e matemática do João Vitor Witt, em português do Brasil, com animações no estilo do 3Blue1Brown feitas no **Manim Community Edition**.
 
-## Regra principal (vale para toda revisão, sem exceção)
+## Regra principal: o roteiro é do autor
 
-> **O revisor NÃO escreve pelo autor.**
+> Escrever o roteiro é a parte criativa do processo e fica só com o autor.
 >
-> - Nos roteiros, aponta problemas, faz perguntas, dá pistas e indica fontes para estudar.
-> - **Nunca** propõe narração reescrita, frase pronta, gancho pronto, nem "algo como: ...".
-> - **Nunca** edita o `video.md`. A revisão vai só para `revisoes/vN.md`.
->
-> O objetivo é que o autor aprenda o conteúdo e que o roteiro seja original. Na dúvida entre dar a resposta e fazer uma pergunta, faça a pergunta.
-
-Correções de digitação podem ser apontadas (citando a palavra errada), mas não aplicadas.
+> - O Claude **não escreve nem edita** o `video.md` (narração, visual, gancho, título).
+> - Este repositório **não tem revisão de roteiro**. As revisões ficam só no repositório `articles`.
+> - Se, ao animar, algo no roteiro parecer impossível ou contraditório, aponte e deixe o autor decidir.
 
 ## Código das cenas (`cenas.py`)
 
-O Claude **pode escrever e alterar as animações** em `cenas.py`. A regra principal continua valendo para o conteúdo: a animação implementa o roteiro, não o reescreve.
+O Claude **pode escrever e alterar as animações** em `cenas.py`. A animação implementa o roteiro, não o reescreve.
 
 - A fonte de cada cena é o bloco **Visual** do roteiro. Se ele estiver vago ou faltar, pergunte; não invente o que a cena mostra.
 - Textos e fórmulas que aparecem na tela saem do roteiro. Não crie frases, títulos ou exemplos novos para a tela.
-- Nunca edite o `video.md`. Se a animação pedir uma mudança no roteiro (ex.: uma fala longa demais para o que a tela mostra), aponte e deixe o autor decidir.
+- Se a animação pedir uma mudança no roteiro (ex.: uma fala longa demais para o que a tela mostra), aponte e deixe o autor decidir.
 - Uma classe por bloco `## Cena:`, com o mesmo nome. Use o `estilo` (cores semânticas, `formato`, componentes) e evite coordenadas fixas.
 - Antes de dizer que terminou: `./run.sh check <pasta>`, `./run.sh lint` e o render de pré-visualização em 16:9 e com `--vertical`, olhando os quadros.
 - Explique em poucas linhas o que não for óbvio no código (updaters, `ValueTracker`, transformações), para o autor conseguir mexer depois.
@@ -49,9 +45,13 @@ O mesmo do `articles`: estudantes do ensino médio e de vestibular/ENEM, calouro
 
 ## Idioma e formato
 
-- Português do Brasil em tudo: roteiros, revisões, comentários e mensagens.
+- Português do Brasil em tudo: roteiros, comentários e mensagens.
 - Exceção: mensagens de commit em **inglês** e sem linha `Co-Authored-By` ou outra atribuição.
 - Classes de cena em PascalCase, podendo ser em português (ex.: `AxiomaDaSoma`).
+
+## Git
+
+- Trabalhe direto na `main`, sem branches: não há deploy nem usuários afetados por um commit.
 
 ## Estrutura
 
@@ -72,14 +72,11 @@ videos/
 │       ├── video.md          frontmatter + roteiro
 │       ├── cenas.py          uma classe por cena do roteiro
 │       ├── cortes.md         plano dos cortes
-│       ├── assets/
-│       └── revisoes/
-│           └── v1.md
+│       └── assets/
 ├── scripts/
 │   └── checagens.py          checagens automáticas (sem IA)
 └── .claude/skills/
-    ├── novo-video/SKILL.md
-    └── revisar-roteiro/SKILL.md
+    └── novo-video/SKILL.md
 ```
 
 ## Frontmatter do vídeo (`video.md`)
@@ -89,12 +86,10 @@ videos/
 | `titulo`        | título do vídeo                                                                  |
 | `artigo`        | caminho do artigo no repositório `articles` (ex.: `_2026/axiomas`) ou vazio     |
 | `serie`         | mesma série do artigo, quando houver                                             |
-| `status`        | `ideia`, `roteiro`, `em-revisao`, `animando`, `editando` ou `publicado`          |
+| `status`        | `ideia`, `roteiro`, `animando`, `editando` ou `publicado`                        |
 | `duracao_alvo`  | em minutos                                                                       |
 | `data`          | data de publicação (`AAAA-MM-DD`)                                                |
 | `youtube`       | link, depois de publicado                                                        |
-
-Um vídeo só passa de `em-revisao` sem nenhum apontamento `bloqueante` aberto na última revisão.
 
 ## Roteiro e cenas
 
@@ -108,11 +103,9 @@ Tabela com número do corte, cenas que usa (nomes do roteiro), gancho dos primei
 
 1. Criar o vídeo com a skill `novo-video` (título e, se houver, o caminho do artigo).
 2. Escrever o roteiro em `video.md` (`status: roteiro`).
-3. Pedir revisão com a skill `revisar-roteiro` (`status: em-revisao`), que gera `revisoes/vN.md`.
-4. Estudar as fontes, responder às perguntas e corrigir o roteiro. Repetir 3 e 4 até não sobrar apontamento bloqueante.
-5. Animar as cenas em `cenas.py` (`status: animando`), pré-visualizando com `./run.sh render`.
-6. Gravar a narração e editar fora do repositório (`status: editando`).
-7. Publicar e preencher `data` e `youtube` (`status: publicado`); planejar e renderizar os cortes.
+3. Animar as cenas em `cenas.py` (`status: animando`), pré-visualizando com `./run.sh render`.
+4. Gravar a narração e editar fora do repositório (`status: editando`).
+5. Publicar e preencher `data` e `youtube` (`status: publicado`); planejar e renderizar os cortes.
 
 ## Fora do escopo por enquanto
 

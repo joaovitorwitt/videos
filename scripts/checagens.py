@@ -21,7 +21,7 @@ import sys
 from pathlib import Path
 
 CAMPOS = ['titulo', 'artigo', 'serie', 'status', 'duracao_alvo', 'data', 'youtube']
-STATUS_VALIDOS = ['ideia', 'roteiro', 'em-revisao', 'animando', 'editando', 'publicado']
+STATUS_VALIDOS = ['ideia', 'roteiro', 'animando', 'editando', 'publicado']
 STATUS_CORTE = {'ideia', 'renderizado', 'publicado'}
 # Campos que podem ficar vazios antes da publicação.
 OBRIGATORIOS_AO_PUBLICAR = ['titulo', 'duracao_alvo', 'data', 'youtube']

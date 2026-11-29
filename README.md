@@ -2,15 +2,15 @@
 
 Vídeos de ciência da computação, física e matemática, em português do Brasil, com animações no estilo do 3Blue1Brown feitas no [Manim Community Edition](https://www.manim.community/) (`from manim import *`, **não** a ManimGL).
 
-Alguns vídeos vêm de artigos do repositório [`articles`](https://github.com/joaovitorwitt/articles), publicados em [joaovitorwitt.com](https://www.joaovitorwitt.com). Dos vídeos saem os cortes para Shorts, Instagram, TikTok e Twitter. As regras de revisão (o revisor **nunca escreve pelo autor**) estão no [CLAUDE.md](CLAUDE.md).
+Alguns vídeos vêm de artigos do repositório [`articles`](https://github.com/joaovitorwitt/articles), publicados em [joaovitorwitt.com](https://www.joaovitorwitt.com). Dos vídeos saem os cortes para Shorts, Instagram, TikTok e Twitter. O roteiro é escrito só pelo autor; as regras para o Claude Code estão no [CLAUDE.md](CLAUDE.md).
 
 ## Organização
 
-- `_<ano>/<nome_curto>/`: um vídeo por pasta, com `video.md` (frontmatter + roteiro), `cenas.py`, `cortes.md`, `assets/` e `revisoes/`.
+- `_<ano>/<nome_curto>/`: um vídeo por pasta, com `video.md` (frontmatter + roteiro), `cenas.py`, `cortes.md` e `assets/`.
 - `estilo/`: identidade visual compartilhada (cores, TexTemplate em pt-BR, formato 16:9/9:16, componentes).
 - `_templates/`: modelos de `video.md` e `cortes.md`.
 - `scripts/checagens.py`: checagens automáticas, sem IA.
-- `.claude/skills/`: as skills `novo-video` e `revisar-roteiro` do Claude Code.
+- `.claude/skills/`: a skill `novo-video` do Claude Code.
 
 ## Instalação no Windows (Git Bash)
 
@@ -69,10 +69,11 @@ O TeX Live também funciona: nele, os nomes da documentação do Manim valem com
 
 Cria o `.venv` (se não existir), instala o `requirements.txt` e registra a raiz do repositório no `.venv` (arquivo `videos.pth`), para `from estilo import ...` funcionar de qualquer pasta.
 
-Para conferir o ambiente:
+Para conferir o ambiente (Manim, LaTeX e dvisvgm):
 
 ```sh
-./run.sh render _2025/logic/propositions.py InitialQuote
+source .venv/Scripts/activate
+manim checkhealth
 ```
 
 ## Uso
@@ -119,12 +120,10 @@ Assets: `ASSETS = Path(__file__).parent / 'assets'` e `SVGMobject(ASSETS / 'logo
 
 1. **Criar:** `/novo-video "Título" [_2026/artigo]` cria `_<ano>/<nome_curto>/` a partir dos templates. Com artigo, usa o título, a série e o nome curto dele.
 2. **Roteiro:** escrever o `video.md` em blocos `## Cena: NomeDaClasse`, cada um com **Narração** e **Visual**.
-3. **Revisão:** `/revisar-roteiro _2026/<nome_curto>` gera `revisoes/vN.md` com apontamentos, perguntas de estudo e checklist.
-4. **Corrigir:** estudar as fontes, responder às perguntas e reescrever com as próprias palavras. Repetir a revisão até não sobrar apontamento `bloqueante`.
-5. **Animar:** uma classe por cena em `cenas.py`, pré-visualizando com `./run.sh render`.
-6. **Gravar e editar** fora do repositório; renderizar as cenas com `--alta`.
-7. **Publicar:** preencher `data` e `youtube`, `status: publicado`.
-8. **Cortes:** planejar em `cortes.md` e renderizar as cenas com `--vertical --alta`.
+3. **Animar:** uma classe por cena em `cenas.py`, pré-visualizando com `./run.sh render`.
+4. **Gravar e editar** fora do repositório; renderizar as cenas com `--alta`.
+5. **Publicar:** preencher `data` e `youtube`, `status: publicado`.
+6. **Cortes:** planejar em `cortes.md` e renderizar as cenas com `--vertical --alta`.
 
 ## Checagens
 

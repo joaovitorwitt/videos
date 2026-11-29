@@ -1,6 +1,6 @@
 ---
 name: novo-video
-description: Cria a pasta de um novo vídeo (_<ano>/<nome_curto>/ com video.md e cortes.md dos templates, cenas.py só com os imports, assets/ e revisoes/), opcionalmente ligado a um artigo do repositório articles. Use quando o usuário quiser começar um vídeo novo.
+description: Cria a pasta de um novo vídeo (_<ano>/<nome_curto>/ com video.md e cortes.md dos templates, cenas.py só com os imports e assets/), opcionalmente ligado a um artigo do repositório articles. Use quando o usuário quiser começar um vídeo novo.
 argument-hint: "<título>" [<caminho do artigo, ex.: _2026/axiomas>]
 ---
 
@@ -30,7 +30,7 @@ Argumentos: **título** (obrigatório) e, opcionalmente, o **caminho de um artig
 
      from estilo import *
      ```
-   - `assets/.gitkeep` e `revisoes/.gitkeep`.
+   - `assets/.gitkeep`.
 6. **Conferir:** rode `./run.sh check _<AAAA>/<nome_curto>` e mostre o resultado (deve sair sem erros).
 7. **Resumo:** mostre os caminhos criados e o frontmatter preenchido.
 
