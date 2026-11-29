@@ -23,7 +23,7 @@ FINAL_VERTICAL="1080,1920"   # a horizontal final vem do manim.cfg
 uso() {
     echo "Uso:"
     echo "  ./run.sh install"
-    echo "  ./run.sh new_video \"<título>\" [--artigo <_AAAA/nome>] [--nome <nome_curto>]"
+    echo "  ./run.sh new_video <diretório> <título>     (ex.: ./run.sh new_video _2026 axiomas)"
     echo "  ./run.sh render <pasta ou arquivo .py> <Cena> [--alta] [--vertical]"
     echo "  ./run.sh check <pasta>"
     echo "  ./run.sh lint"
@@ -107,7 +107,19 @@ case $1 in
 
     new_video)
 
-    python scripts/novo_video.py "${@:2}"
+    if [[ -z $2 || -z $3 ]]; then
+        uso
+        exit 1
+    fi
+    pasta="${2%/}/$3"
+    if [[ -e ${pasta} ]]; then
+        echo "Já existe: ${pasta}"
+        exit 1
+    fi
+    mkdir -p "${pasta}/assets" || exit 1
+    touch "${pasta}/assets/.gitkeep"
+    cp _templates/video.md _templates/cortes.md _templates/cenas.py "${pasta}/" || exit 1
+    echo "Criado ${pasta}/ (video.md, cenas.py, cortes.md, assets/)"
 
     ;;
 

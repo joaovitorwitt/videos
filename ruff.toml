@@ -18,6 +18,7 @@ ignore = [
 # As cenas usam "from manim import *" e "from estilo import *", como na documentação do Manim.
 [lint.per-file-ignores]
 "_20*/**/*.py" = ["F403", "F405"]
+"_templates/*.py" = ["F403"]
 
 [lint.flake8-quotes]
 inline-quotes = "single"

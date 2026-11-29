@@ -1,29 +1,24 @@
 ---
 name: novo-video
-description: Cria a pasta de um novo vídeo (_<ano>/<nome_curto>/ com video.md e cortes.md dos templates, cenas.py só com os imports e assets/), opcionalmente ligado a um artigo do repositório articles. Use quando o usuário quiser começar um vídeo novo.
-argument-hint: "<título>" [<caminho do artigo, ex.: _2026/axiomas>]
+description: Cria a pasta de um novo vídeo com ./run.sh new_video (video.md, cenas.py e cortes.md dos templates, e assets/) e, se houver artigo de origem, preenche titulo, artigo e serie do frontmatter. Use quando o usuário quiser começar um vídeo novo.
+argument-hint: <nome_da_pasta> [<caminho do artigo, ex.: _2026/axiomas>]
 ---
 
 # Novo vídeo
 
-Argumentos: **título** e, opcionalmente, o **caminho de um artigo** no repositório `articles` (ex.: `_2026/axiomas`). Se não vier nem título nem artigo, pergunte.
-
-O trabalho é feito pelo `./run.sh new_video` (`scripts/novo_video.py`); a skill só escolhe os argumentos e confere o resultado.
+Argumentos: **nome da pasta** (snake_case, sem acentos) e, opcionalmente, o **caminho de um artigo** no repositório `articles` (ex.: `_2026/axiomas`). Se vier só o artigo, use o mesmo nome da pasta dele. Se não vier nada, pergunte.
 
 ## Passos
 
-1. **Nome curto:**
-   - com artigo: o script usa o mesmo nome curto da pasta do artigo (ex.: `axiomas`);
-   - sem artigo: o script deriva do título um nome em snake_case, sem acentos e sem artigos ou preposições (ex.: "Frações e porcentagem" → `fracoes_porcentagem`). Antes de rodar, mostre ao autor o nome que vai sair e, se ele preferir outro, passe `--nome <nome>`.
-2. **Criar:**
+1. **Criar a pasta** no ano atual:
 
    ```sh
-   ./run.sh new_video "<título>"                        # sem artigo
-   ./run.sh new_video "<título>" --artigo <caminho>     # com artigo (o título do artigo tem prioridade)
-   ./run.sh new_video --artigo <caminho>                # com artigo, usando o título dele
+   ./run.sh new_video _<AAAA> <nome_da_pasta>
    ```
 
-   O script lê o frontmatter do artigo por `../articles` ou pelo GitHub, preenche `titulo`, `artigo`, `serie` e `status: ideia`, cria `video.md`, `cortes.md`, `cenas.py` (só os imports) e `assets/.gitkeep` em `_<ano atual>/<nome_curto>/` e roda as checagens. Ele para com erro se a pasta já existir ou se o artigo não for encontrado.
-3. **Resumo:** mostre os caminhos criados, o frontmatter preenchido e o resultado das checagens. Se o título ficou vazio (artigo ainda sem título), avise.
+   O comando copia `video.md`, `cenas.py` e `cortes.md` de `_templates/` e cria `assets/.gitkeep`. Se a pasta já existir, ele para com erro: avise o autor.
+2. **Artigo (se houver):** leia o frontmatter do `artigo.md`, por `../articles/<caminho>/artigo.md` ou, se não existir, pelo GitHub (`https://raw.githubusercontent.com/joaovitorwitt/articles/main/<caminho>/artigo.md`). No `video.md` criado, preencha `titulo` (o do artigo; se estiver vazio, deixe vazio e avise), `artigo` com o caminho e `serie` com a série do artigo. Não mude mais nada.
+3. **Conferir:** `./run.sh check _<AAAA>/<nome_da_pasta>`.
+4. **Resumo:** mostre a pasta criada e o frontmatter.
 
 **Não escreva roteiro, cenas nem cortes.** O roteiro é do autor (ver `CLAUDE.md`).

@@ -66,7 +66,7 @@ videos/
 ├── manim.cfg                 padrões do Manim (saída, fundo, resolução final)
 ├── run.sh                    install, new_video, render, check, lint
 ├── estilo/                   identidade visual (pacote Python)
-├── _templates/               video.md e cortes.md
+├── _templates/               video.md, cenas.py e cortes.md
 ├── _2026/
 │   └── axiomas/
 │       ├── video.md          frontmatter + roteiro
@@ -74,8 +74,7 @@ videos/
 │       ├── cortes.md         plano dos cortes
 │       └── assets/
 ├── scripts/
-│   ├── checagens.py          checagens automáticas (sem IA)
-│   └── novo_video.py         cria a pasta de um vídeo (./run.sh new_video)
+│   └── checagens.py          checagens automáticas (sem IA)
 └── .claude/skills/
     └── novo-video/SKILL.md
 ```
@@ -102,7 +101,7 @@ Tabela com número do corte, cenas que usa (nomes do roteiro), gancho dos primei
 
 ## Fluxo de trabalho
 
-1. Criar o vídeo com `./run.sh new_video "Título" [--artigo _AAAA/nome]` ou com a skill `novo-video`.
+1. Criar o vídeo com `./run.sh new_video <diretório> <título>` (ex.: `./run.sh new_video _2026 axiomas`) ou com a skill `novo-video`.
 2. Escrever o roteiro em `video.md` (`status: roteiro`).
 3. Animar as cenas em `cenas.py` (`status: animando`), pré-visualizando com `./run.sh render`.
 4. Gravar a narração e editar fora do repositório (`status: editando`).
