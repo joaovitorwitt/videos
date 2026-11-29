@@ -1,0 +1,18 @@
+# Renders do Manim: nunca vão para o git
+media/
+*.mp4
+
+# Python
+__pycache__/
+*.py[cod]
+.ruff_cache/
+
+# Ambientes
+.venv/
+venv/
+
+# IDE / SO
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

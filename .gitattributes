@@ -1,0 +1,2 @@
+# Scripts shell quebram no bash com finais de linha CRLF, seja qual for o core.autocrlf.
+*.sh text eol=lf
