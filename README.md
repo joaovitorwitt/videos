@@ -2,13 +2,13 @@
 
 Vídeos de ciência da computação, física e matemática, em português do Brasil, com animações no estilo do 3Blue1Brown feitas no [Manim Community Edition](https://www.manim.community/) (`from manim import *`, **não** a ManimGL).
 
-Alguns vídeos vêm de artigos do repositório [`articles`](https://github.com/joaovitorwitt/articles), publicados em [joaovitorwitt.com](https://www.joaovitorwitt.com). Dos vídeos saem os cortes para Shorts, Instagram, TikTok e Twitter. O roteiro é escrito só pelo autor; as regras para o Claude Code estão no [CLAUDE.md](CLAUDE.md).
+Alguns vídeos vêm de artigos do repositório [`articles`](https://github.com/joaovitorwitt/articles), publicados em [joaovitorwitt.com](https://www.joaovitorwitt.com). Dos vídeos saem os cortes para Shorts, Instagram, TikTok e Twitter. O roteiro é do autor: ou ele escreve no `video.md`, ou o vídeo segue o artigo, com um plano de cenas que o Claude propõe e o autor aprova. As regras para o Claude Code estão no [CLAUDE.md](CLAUDE.md).
 
 ## Organização
 
-- `_<ano>/<nome_curto>/`: um vídeo por pasta, com `video.md` (frontmatter + roteiro), `cenas.py`, `cortes.md` e `assets/`.
+- `_<ano>/<nome_curto>/`: um vídeo por pasta, com `video.md` (frontmatter + roteiro), `plano.md` (cenas tiradas do artigo, quando não há roteiro), `cenas.py`, `cortes.md` e `assets/`.
 - `estilo/`: identidade visual compartilhada (cores, TexTemplate em pt-BR, formato 16:9/9:16, componentes).
-- `_templates/`: modelos de `video.md`, `cenas.py` e `cortes.md`, copiados pelo `./run.sh new_video`.
+- `_templates/`: modelos de `video.md`, `plano.md`, `cenas.py` e `cortes.md`, copiados pelo `./run.sh new_video`.
 - `scripts/checagens.py`: checagens automáticas, sem IA.
 - `.claude/skills/`: a skill `novo-video` do Claude Code.
 
@@ -119,9 +119,11 @@ Assets: `ASSETS = Path(__file__).parent / 'assets'` e `SVGMobject(ASSETS / 'logo
 
 ## Fluxo
 
-1. **Criar:** `./run.sh new_video _2026 axiomas` cria `_2026/axiomas/` com `video.md`, `cenas.py`, `cortes.md` e `assets/` copiados de `_templates/`. O título vira o nome da pasta como foi digitado (sem acentos, em snake_case). Os campos do frontmatter você preenche à mão; no Claude Code, a skill `/novo-video` cria a pasta e preenche `titulo`, `artigo` e `serie` a partir de um artigo.
-2. **Roteiro:** escrever o `video.md` em blocos `## Cena: NomeDaClasse`, cada um com **Narração** e **Visual**.
-3. **Animar:** uma classe por cena em `cenas.py`, pré-visualizando com `./run.sh render`.
+1. **Criar:** `./run.sh new_video _2026 axiomas` cria `_2026/axiomas/` com `video.md`, `plano.md`, `cenas.py`, `cortes.md` e `assets/` copiados de `_templates/`. O título vira o nome da pasta como foi digitado (sem acentos, em snake_case). Os campos do frontmatter você preenche à mão; no Claude Code, a skill `/novo-video` cria a pasta e preenche `titulo`, `artigo` e `serie` a partir de um artigo.
+2. **Cenas**, de um destes dois jeitos:
+   - **Roteiro próprio:** escrever o `video.md` em blocos `## Cena: NomeDaClasse`, cada um com **Narração** e **Visual**.
+   - **Seguindo o artigo:** o Claude lê o artigo e propõe o `plano.md` (blocos `## Cena:` com **Artigo** e **Visual**); o autor ajusta e aprova antes de qualquer animação.
+3. **Animar:** uma classe por cena em `cenas.py`, uma cena por vez. O Claude renderiza a prévia em 16:9 e 9:16, o autor dirige (aponta o que mudar) e só se passa à próxima cena depois da aprovação.
 4. **Gravar e editar** fora do repositório; renderizar as cenas com `--alta`.
 5. **Publicar:** preencher `data` e `youtube`, `status: publicado`.
 6. **Cortes:** planejar em `cortes.md` e renderizar as cenas com `--vertical --alta`.
@@ -132,7 +134,7 @@ Assets: `ASSETS = Path(__file__).parent / 'assets'` e `SVGMobject(ASSETS / 'logo
 ./run.sh check _2026/axiomas
 ```
 
-Verifica o frontmatter e o `status`, se cada `## Cena:` do roteiro tem classe em `cenas.py` (e vice-versa), se as cenas de `cortes.md` existem no roteiro, se os arquivos de `assets/` citados em `cenas.py` existem e se sobrou algum lembrete (`TODO`, `(exemplo)`, `(adicionar visual)`). Sai com código 1 se encontrar erro.
+Verifica o frontmatter e o `status`, se cada `## Cena:` tem classe em `cenas.py` (e vice-versa), se as cenas de `cortes.md` existem, se os arquivos de `assets/` citados em `cenas.py` existem e se sobrou algum lembrete (`TODO`, `(exemplo)`, `(adicionar visual)`). Sai com código 1 se encontrar erro.
 
 ## Atualizar o Manim
 

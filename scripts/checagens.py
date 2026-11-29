@@ -6,8 +6,10 @@ Uso:
 
 Verifica:
 - frontmatter do video.md com todos os campos e status válido;
-- cada "## Cena: X" do roteiro tem uma classe X em cenas.py, e vice-versa;
-- as cenas citadas em cortes.md existem no roteiro;
+- a lista de cenas vem dos blocos "## Cena: X" do video.md ou, se ele não tiver
+  nenhum, do plano.md (vídeo que segue o artigo);
+- cada cena tem uma classe X em cenas.py, e vice-versa;
+- as cenas citadas em cortes.md existem na lista de cenas;
 - os arquivos de assets/ referenciados em cenas.py existem;
 - lembretes esquecidos (TODO, (exemplo), (adicionar visual)).
 
@@ -120,8 +122,10 @@ def checar_frontmatter(campos, erros, avisos):
     return status
 
 
-def ler_cenas_do_roteiro(corpo, inicio, erros, avisos, status):
-    """Devolve {nome: linha} dos blocos "## Cena:" e confere Narração/Visual de cada um."""
+def ler_cenas(arquivo, corpo, inicio, erros, avisos, status, partes):
+    """Devolve {nome: linha} dos blocos "## Cena:" e confere as partes de cada um
+    (Narração/Visual no video.md, Artigo/Visual no plano.md).
+    """
     cenas = {}
     blocos = []
     for n, linha in enumerate(corpo[inicio:], start=inicio + 1):
@@ -131,26 +135,26 @@ def ler_cenas_do_roteiro(corpo, inicio, erros, avisos, status):
         nome = m.group(1)
         if not IDENTIFICADOR.match(nome):
             erros.append(
-                f'video.md, linha {n}: "## Cena: {nome}" não é um nome de classe válido'
+                f'{arquivo}, linha {n}: "## Cena: {nome}" não é um nome de classe válido'
             )
             continue
         if nome in cenas:
             erros.append(
-                f'video.md, linha {n}: cena "{nome}" repetida (primeira na linha {cenas[nome]})'
+                f'{arquivo}, linha {n}: cena "{nome}" repetida (primeira na linha {cenas[nome]})'
             )
             continue
         cenas[nome] = n
         blocos.append((nome, n))
 
-    # Narração e Visual só são cobrados a partir do roteiro.
+    # As partes só são cobradas a partir do status "roteiro".
     if status in (None, 'ideia'):
         return cenas
     limites = [n for _, n in blocos] + [len(corpo) + 1]
     for (nome, n), fim in zip(blocos, limites[1:], strict=True):
         texto = '\n'.join(corpo[n : fim - 1])
-        for parte in ('Narração', 'Visual'):
+        for parte in partes:
             if not re.search(rf'\*\*{parte}:?\*\*', texto):
-                avisos.append(f'video.md, cena "{nome}": falta o bloco **{parte}:**')
+                avisos.append(f'{arquivo}, cena "{nome}": falta o bloco **{parte}:**')
     return cenas
 
 
@@ -236,7 +240,7 @@ def ler_cortes(corpo):
     return cabecalho or [], linhas
 
 
-def checar_cortes(corpo, cenas, erros):
+def checar_cortes(corpo, cenas, fonte_cenas, erros):
     cabecalho, linhas = ler_cortes(corpo)
     if not cabecalho:
         return 0
@@ -255,7 +259,7 @@ def checar_cortes(corpo, cenas, erros):
         for nome in nomes:
             if nome not in cenas:
                 erros.append(
-                    f'cortes.md, linha {n}: cena "{nome}" não existe no roteiro'
+                    f'cortes.md, linha {n}: cena "{nome}" não existe em {fonte_cenas}'
                 )
         status = linha.get(col_status, '') if col_status else ''
         if status and status not in STATUS_CORTE:
@@ -301,8 +305,33 @@ def main():
     campos, inicio = ler_frontmatter(linhas)
     status = checar_frontmatter(campos, erros, avisos)
     corpo = mascarar_markdown(linhas)
-    cenas = ler_cenas_do_roteiro(corpo, inicio, erros, avisos, status)
+    cenas = ler_cenas(
+        'video.md', corpo, inicio, erros, avisos, status, ('Narração', 'Visual')
+    )
     checar_lembretes('video.md', corpo, erros)
+    fonte_cenas = 'video.md'
+
+    # plano.md: lista de cenas quando o vídeo segue o artigo.
+    arquivo_plano = pasta / 'plano.md'
+    if arquivo_plano.is_file():
+        corpo_plano = mascarar_markdown(
+            arquivo_plano.read_text(encoding='utf-8').splitlines()
+        )
+        checar_lembretes('plano.md', corpo_plano, erros)
+        cenas_plano = ler_cenas(
+            'plano.md', corpo_plano, 0, erros, avisos, status, ('Artigo', 'Visual')
+        )
+        if cenas and cenas_plano:
+            avisos.append(
+                'video.md e plano.md têm blocos "## Cena:"; vale o video.md e o plano.md foi ignorado'
+            )
+        elif cenas_plano:
+            cenas = cenas_plano
+            fonte_cenas = 'plano.md'
+            if not campos or not campos.get('artigo'):
+                avisos.append(
+                    'plano.md em uso, mas o campo "artigo" do video.md está vazio'
+                )
 
     # cenas.py
     arquivo_cenas = pasta / 'cenas.py'
@@ -321,12 +350,12 @@ def main():
             for nome, n in cenas.items():
                 if nome not in classes:
                     erros.append(
-                        f'video.md, linha {n}: cena "{nome}" sem classe em cenas.py'
+                        f'{fonte_cenas}, linha {n}: cena "{nome}" sem classe em cenas.py'
                     )
             for nome, n in sorted(classes.items(), key=lambda x: x[1]):
                 if nome not in cenas:
                     erros.append(
-                        f'cenas.py, linha {n}: classe "{nome}" não aparece no roteiro'
+                        f'cenas.py, linha {n}: classe "{nome}" não aparece em {fonte_cenas}'
                     )
             for caminho, n in ler_assets(arvore):
                 if not (pasta / caminho).exists():
@@ -344,12 +373,12 @@ def main():
         corpo_cortes = mascarar_markdown(
             arquivo_cortes.read_text(encoding='utf-8').splitlines()
         )
-        total_cortes = checar_cortes(corpo_cortes, cenas, erros)
+        total_cortes = checar_cortes(corpo_cortes, cenas, fonte_cenas, erros)
         checar_lembretes('cortes.md', corpo_cortes, erros)
 
     print(f'Checagens: {pasta}')
     print(
-        f'  status: {status or "?"} | cenas no roteiro: {len(cenas)} | classes em cenas.py: {len(classes)} '
+        f'  status: {status or "?"} | cenas ({fonte_cenas}): {len(cenas)} | classes em cenas.py: {len(classes)} '
         f'| cortes: {total_cortes}'
     )
     print(f'  erros: {len(erros)} | avisos: {len(avisos)}')

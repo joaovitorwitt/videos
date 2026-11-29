@@ -9,13 +9,33 @@ Repositório dos vídeos de ciência da computação, física e matemática do J
 > - O Claude **não escreve nem edita** o `video.md` (narração, visual, gancho, título).
 > - Este repositório **não tem revisão de roteiro**. As revisões ficam só no repositório `articles`.
 > - Se, ao animar, algo no roteiro parecer impossível ou contraditório, aponte e deixe o autor decidir.
+>
+> Quando o vídeo **segue o artigo**, o artigo é o roteiro. Aí o Claude propõe o `plano.md` e o autor aprova (ver abaixo).
+
+## De onde vêm as cenas
+
+Há dois jeitos, e o `checagens.py` aceita os dois:
+
+1. **Roteiro próprio:** o `video.md` tem blocos `## Cena:` com **Narração** e **Visual**. Ele é a fonte, e o `plano.md` fica vazio.
+2. **Seguindo o artigo:** o corpo do `video.md` fica vazio, o campo `artigo` aponta para o artigo e a lista de cenas fica no `plano.md`.
+
+### Vídeo que segue o artigo
+
+O autor atua como diretor: o Claude propõe e executa, o autor aprova e pede mudanças.
+
+1. **Ler o artigo** pelo caminho do campo `artigo`: `../articles/<caminho>/artigo.md` ou, se não existir, `https://raw.githubusercontent.com/joaovitorwitt/articles/main/<caminho>/artigo.md`. Se o autor colar o texto na conversa, use o colado, mas prefira o arquivo.
+2. **Propor o `plano.md`**: um bloco `## Cena: NomeDaClasse` por cena, na ordem do artigo, com **Artigo** (a seção ou trecho que a cena cobre) e **Visual** (o que aparece na tela). Mostre o plano e **espere a aprovação** antes de escrever qualquer animação. O autor pode reordenar, cortar ou juntar cenas; o `plano.md` segue o que ele decidir.
+3. **Animar uma cena por vez**: escreva a classe, renderize a prévia em 16:9 e em 9:16, olhe os quadros e mostre ao autor o que foi feito. Só passe à próxima cena depois que ele aprovar.
+4. **Apontamentos do autor** valem mais que o plano: se ele pedir algo diferente, mude a cena e atualize o **Visual** no `plano.md` para continuar batendo com o código.
+
+O artigo é escrito para leitura e o vídeo é visual: o Claude pode escolher como mostrar uma ideia do artigo (diagrama, animação de uma fórmula, gráfico), mas o conteúdo vem do artigo. Se faltar algo para a cena fazer sentido em vídeo, sugira e deixe o autor decidir.
 
 ## Código das cenas (`cenas.py`)
 
-O Claude **pode escrever e alterar as animações** em `cenas.py`. A animação implementa o roteiro, não o reescreve.
+O Claude **pode escrever e alterar as animações** em `cenas.py`. A animação implementa o roteiro (ou o artigo), não o reescreve.
 
-- A fonte de cada cena é o bloco **Visual** do roteiro. Se ele estiver vago ou faltar, pergunte; não invente o que a cena mostra.
-- Textos e fórmulas que aparecem na tela saem do roteiro. Não crie frases, títulos ou exemplos novos para a tela.
+- A fonte de cada cena é o bloco **Visual** do `video.md` ou do `plano.md` aprovado. Se ele estiver vago ou faltar, pergunte; não invente o que a cena mostra.
+- Textos e fórmulas que aparecem na tela saem do roteiro ou do artigo. Não crie frases, títulos ou exemplos novos para a tela.
 - Se a animação pedir uma mudança no roteiro (ex.: uma fala longa demais para o que a tela mostra), aponte e deixe o autor decidir.
 - Uma classe por bloco `## Cena:`, com o mesmo nome. Use o `estilo` (cores semânticas, `formato`, componentes) e evite coordenadas fixas.
 - Antes de dizer que terminou: `./run.sh check <pasta>`, `./run.sh lint` e o render de pré-visualização em 16:9 e com `--vertical`, olhando os quadros.
@@ -66,10 +86,11 @@ videos/
 ├── manim.cfg                 padrões do Manim (saída, fundo, resolução final)
 ├── run.sh                    install, new_video, render, check, lint
 ├── estilo/                   identidade visual (pacote Python)
-├── _templates/               video.md, cenas.py e cortes.md
+├── _templates/               video.md, plano.md, cenas.py e cortes.md
 ├── _2026/
 │   └── axiomas/
-│       ├── video.md          frontmatter + roteiro
+│       ├── video.md          frontmatter + roteiro (vazio se seguir o artigo)
+│       ├── plano.md          cenas tiradas do artigo, aprovadas pelo autor
 │       ├── cenas.py          uma classe por cena do roteiro
 │       ├── cortes.md         plano dos cortes
 │       └── assets/
@@ -93,7 +114,7 @@ videos/
 
 ## Roteiro e cenas
 
-O corpo do `video.md` é dividido em blocos `## Cena: NomeDaClasse`, cada um com **Narração** (o que o autor fala) e **Visual** (o que aparece na tela). O nome do bloco é o nome da classe em `cenas.py` e o nome usado em `cortes.md`: é isso que liga roteiro, código e cortes. O `scripts/checagens.py` confere essa ligação.
+O corpo do `video.md` é dividido em blocos `## Cena: NomeDaClasse`, cada um com **Narração** (o que o autor fala) e **Visual** (o que aparece na tela). No vídeo que segue o artigo, os blocos ficam no `plano.md`, com **Artigo** no lugar de **Narração**. O nome do bloco é o nome da classe em `cenas.py` e o nome usado em `cortes.md`: é isso que liga roteiro, código e cortes. O `scripts/checagens.py` confere essa ligação, usando o `video.md` se ele tiver blocos e o `plano.md` se não tiver.
 
 ## Cortes (`cortes.md`)
 
@@ -102,8 +123,8 @@ Tabela com número do corte, cenas que usa (nomes do roteiro), gancho dos primei
 ## Fluxo de trabalho
 
 1. Criar o vídeo com `./run.sh new_video <diretório> <título>` (ex.: `./run.sh new_video _2026 axiomas`) ou com a skill `novo-video`.
-2. Escrever o roteiro em `video.md` (`status: roteiro`).
-3. Animar as cenas em `cenas.py` (`status: animando`), pré-visualizando com `./run.sh render`.
+2. Escrever o roteiro em `video.md`, ou aprovar o `plano.md` proposto a partir do artigo (`status: roteiro`).
+3. Animar as cenas em `cenas.py`, uma por vez, com o autor dirigindo (`status: animando`), pré-visualizando com `./run.sh render`.
 4. Gravar a narração e editar fora do repositório (`status: editando`).
 5. Publicar e preencher `data` e `youtube` (`status: publicado`); planejar e renderizar os cortes.
 

@@ -118,8 +118,8 @@ case $1 in
     fi
     mkdir -p "${pasta}/assets" || exit 1
     touch "${pasta}/assets/.gitkeep"
-    cp _templates/video.md _templates/cortes.md _templates/cenas.py "${pasta}/" || exit 1
-    echo "Criado ${pasta}/ (video.md, cenas.py, cortes.md, assets/)"
+    cp _templates/video.md _templates/plano.md _templates/cortes.md _templates/cenas.py "${pasta}/" || exit 1
+    echo "Criado ${pasta}/ (video.md, plano.md, cenas.py, cortes.md, assets/)"
 
     ;;
 
