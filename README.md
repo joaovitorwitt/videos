@@ -10,6 +10,7 @@ Alguns vídeos vêm de artigos do repositório [`articles`](https://github.com/j
 - `estilo/`: identidade visual compartilhada (cores, TexTemplate em pt-BR, formato 16:9/9:16, componentes).
 - `_templates/`: modelos de `video.md` e `cortes.md`.
 - `scripts/checagens.py`: checagens automáticas, sem IA.
+- `scripts/novo_video.py`: cria a pasta de um vídeo novo (`./run.sh new_video`).
 - `.claude/skills/`: a skill `novo-video` do Claude Code.
 
 ## Instalação no Windows (Git Bash)
@@ -79,6 +80,7 @@ manim checkhealth
 ## Uso
 
 ```sh
+./run.sh new_video "Título"                  # cria _<ano>/<nome_curto>/ (opções: --artigo, --nome)
 ./run.sh render <pasta> <Cena>               # pré-visualização rápida, 854x480 a 15 fps
 ./run.sh render <pasta> <Cena> --alta        # qualidade final, 1920x1080 a 60 fps (manim.cfg)
 ./run.sh render <pasta> <Cena> --vertical    # 9:16 para os cortes (480x854; com --alta, 1080x1920)
@@ -118,7 +120,7 @@ Assets: `ASSETS = Path(__file__).parent / 'assets'` e `SVGMobject(ASSETS / 'logo
 
 ## Fluxo
 
-1. **Criar:** `/novo-video "Título" [_2026/artigo]` cria `_<ano>/<nome_curto>/` a partir dos templates. Com artigo, usa o título, a série e o nome curto dele.
+1. **Criar:** `./run.sh new_video "Título"` (ou `--artigo _2026/<nome>`) cria `_<ano>/<nome_curto>/` a partir dos templates e roda as checagens. Com artigo, usa o título, a série e o nome curto dele (lidos de `../articles` ou do GitHub). `--nome` escolhe outro nome curto. No Claude Code, a skill `/novo-video` faz o mesmo.
 2. **Roteiro:** escrever o `video.md` em blocos `## Cena: NomeDaClasse`, cada um com **Narração** e **Visual**.
 3. **Animar:** uma classe por cena em `cenas.py`, pré-visualizando com `./run.sh render`.
 4. **Gravar e editar** fora do repositório; renderizar as cenas com `--alta`.

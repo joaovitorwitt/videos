@@ -23,6 +23,7 @@ FINAL_VERTICAL="1080,1920"   # a horizontal final vem do manim.cfg
 uso() {
     echo "Uso:"
     echo "  ./run.sh install"
+    echo "  ./run.sh new_video \"<título>\" [--artigo <_AAAA/nome>] [--nome <nome_curto>]"
     echo "  ./run.sh render <pasta ou arquivo .py> <Cena> [--alta] [--vertical]"
     echo "  ./run.sh check <pasta>"
     echo "  ./run.sh lint"
@@ -101,6 +102,12 @@ case $1 in
     fi
 
     manim render "${args[@]}" --media_dir "${saida}" "${arquivo}" "${cena}"
+
+    ;;
+
+    new_video)
+
+    python scripts/novo_video.py "${@:2}"
 
     ;;
 
