@@ -1,5 +1,0 @@
-To run the scenes:
-
-manim -pql main.py CreateCircle
-
-where we have the name of the file and the name of the class
