@@ -49,7 +49,8 @@ O mesmo do `articles`: estudantes do ensino médio e de vestibular/ENEM, calouro
 
 ## Idioma e formato
 
-- Português do Brasil em tudo: roteiros, revisões, comentários, commits e mensagens.
+- Português do Brasil em tudo: roteiros, revisões, comentários e mensagens.
+- Exceção: mensagens de commit em **inglês** e sem linha `Co-Authored-By` ou outra atribuição.
 - Classes de cena em PascalCase, podendo ser em português (ex.: `AxiomaDaSoma`).
 
 ## Estrutura
