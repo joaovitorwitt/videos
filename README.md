@@ -83,6 +83,7 @@ manim checkhealth
 ./run.sh render <pasta> <Cena>               # pré-visualização rápida, 854x480 a 15 fps
 ./run.sh render <pasta> <Cena> --alta        # qualidade final, 1920x1080 a 60 fps (manim.cfg)
 ./run.sh render <pasta> <Cena> --vertical    # 9:16 para os cortes (480x854; com --alta, 1080x1920)
+./run.sh completo <pasta> [--alta] [--vertical]  # todas as cenas, na ordem do roteiro, num mp4 só
 ./run.sh check <pasta>                       # scripts/checagens.py
 ./run.sh lint                                # ruff
 ```
