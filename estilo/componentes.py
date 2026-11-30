@@ -39,15 +39,30 @@ class Citacao(VGroup):
         cena.play(FadeIn(self.autor, shift=0.2 * DOWN, run_time=tempo_autor))
 
 
+def _centralizado(conteudo, font_size, color, **kwargs):
+    """Texto com as linhas (quebradas com '\\n') centralizadas.
+
+    O Text do Manim alinha as linhas à esquerda; aqui cada linha vira um Text
+    e o VGroup as empilha centralizadas.
+    """
+    linhas = [
+        _texto(linha, font_size, color, **kwargs) for linha in conteudo.split('\n')
+    ]
+    return VGroup(*linhas).arrange(DOWN, buff=0.2 * font_size / 48)
+
+
 class CartaoTitulo(VGroup):
-    """Título (e subtítulo opcional) centralizado, para abrir o vídeo ou um capítulo."""
+    """Título (e subtítulo opcional) centralizado, para abrir o vídeo ou um capítulo.
+
+    Quebras de linha ('\\n') no título e no subtítulo ficam centralizadas.
+    """
 
     def __init__(self, titulo, subtitulo=None, **kwargs):
-        self.titulo = _texto(titulo, conforme(64, 52), DESTAQUE, weight='BOLD')
+        self.titulo = _centralizado(titulo, conforme(64, 52), DESTAQUE, weight='BOLD')
         partes = [self.titulo]
         self.subtitulo = None
         if subtitulo:
-            self.subtitulo = _texto(subtitulo, conforme(32, 28), TEXTO_SUAVE)
+            self.subtitulo = _centralizado(subtitulo, conforme(32, 28), TEXTO_SUAVE)
             partes.append(self.subtitulo)
         super().__init__(*partes, **kwargs)
         self.arrange(DOWN, buff=0.4)

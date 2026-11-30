@@ -45,6 +45,12 @@ from .tex import TEX_PTBR
 config.tex_template = TEX_PTBR
 config.background_color = FUNDO
 
+# O -r do Manim muda só a resolução em pixels e mantém o quadro em 14,2 x 8 unidades,
+# então o render vertical sairia com o quadro horizontal. Mantendo a altura em 8, a
+# largura passa a seguir a proporção dos pixels (4,5 unidades em 9:16). O Manim já leu
+# o -r quando o cenas.py importa o estilo, por isso o ajuste vale para o render.
+config.frame_width = config.frame_height * config.pixel_width / config.pixel_height
+
 __all__ = [
     'cores',
     'formato',
