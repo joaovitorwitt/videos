@@ -80,25 +80,25 @@ manim checkhealth
 
 ```sh
 ./run.sh new_video <diretório> <título>     # cria <diretório>/<título>/ com os templates
-./run.sh render <pasta> <Cena>               # pré-visualização rápida, 854x480 a 15 fps
-./run.sh render <pasta> <Cena> --alta        # qualidade final, 1920x1080 a 60 fps (manim.cfg)
-./run.sh render <pasta> <Cena> --vertical    # 9:16 para os cortes (480x854; com --alta, 1080x1920)
-./run.sh completo <pasta> [--alta] [--vertical]  # todas as cenas, na ordem do roteiro, num mp4 só
+./run.sh render <pasta>                      # o vídeo inteiro, pré-visualização: 854x480 a 15 fps
+./run.sh render <pasta> --alta               # o vídeo inteiro em qualidade final: 1920x1080 a 60 fps (manim.cfg)
+./run.sh render <pasta> --legenda            # também gera uma cópia com as legendas-guia na tela
+./run.sh render <pasta> <Parte>              # só uma parte, para um teste rápido
 ./run.sh check <pasta>                       # scripts/checagens.py
 ./run.sh lint                                # ruff
 ```
 
-`<pasta>` é a pasta do vídeo (usa o `cenas.py` dela) ou um arquivo `.py`. Os vídeos saem em `media/<pasta>/horizontal/...` ou `media/<pasta>/vertical/...`, fora do git.
+`<pasta>` é a pasta do vídeo (usa o `cenas.py` dela) ou um arquivo `.py`. O vídeo inteiro sai em `media/<pasta>/<nome>_<qualidade>.mp4` (ex.: `media/_2026/axiomas/axiomas_480p15.mp4`), com o `.srt` e, com `--legenda`, o `_legendado.mp4` ao lado, fora do git. (Existe também `--vertical`, para os cortes em 9:16, que só são feitos depois do vídeo longo pronto.)
 
 Para rodar o `manim` direto, faça isso **a partir da raiz do repositório** (o Manim lê o `manim.cfg` do diretório atual), com o `.venv` ativo (`source .venv/Scripts/activate`):
 
 ```sh
-manim -ql _2026/axiomas/cenas.py NomeDaCena
+python -m manim -ql _2026/axiomas/cenas.py Video
 ```
 
-### Cenas que funcionam em 16:9 e 9:16
+### Um vídeo, uma cena
 
-No `--vertical` o quadro tem 8 unidades de altura e só 4,5 de largura (no 16:9, 14,2). Coordenadas fixas como `.shift(5 * LEFT)` saem do quadro. Use `estilo.formato`:
+O vídeo é renderizado inteiro, como uma cena só, para não perder continuidade. Cada bloco `## Cena:` do roteiro é uma **parte**: uma classe que herda de `Parte`. No fim do `cenas.py`, a cena `Video` roda todas as partes na ordem do arquivo:
 
 ```python
 from manim import *
@@ -106,15 +106,36 @@ from manim import *
 from estilo import *
 
 
-class Exemplo(Scene):
+class Abertura(Parte):
     def construct(self):
         titulo = encostar(Tex('Axiomas da soma', color=DESTAQUE), UP)
-        formula = caber(MathTex(r'a + b = b + a'))
-        grupo = VGroup(Circle(color=PRIMARIA), Square(color=SECUNDARIA)).arrange(
-            lado_a_lado(), buff=1
-        )
-        texto = Text('olá', font_size=conforme(48, 36))
+        self.play(Write(titulo))
+        ...
+
+
+class Contar(Parte):
+    def construct(self):
+        self.play(...)
+
+
+class Video(VideoCompleto):
+    pass
 ```
+
+Adicionar, mudar ou reordenar o vídeo é mexer nas partes. O Manim reaproveita o cache das animações que não mudaram, então renderizar o vídeo inteiro depois de uma mudança pequena é rápido. No fim do render, o terminal mostra onde cada parte começa (no formato dos capítulos do YouTube).
+
+O vídeo longo é só 16:9. Mesmo assim, posicione com `estilo.formato` (`ponto`, `encostar`, `caber`, `conforme`) em vez de coordenadas fixas: fica mais fácil de ajustar e deixa o caminho aberto para os cortes em 9:16.
+
+### Legendas-guia para gravar a narração
+
+Quando o autor pede, as partes ganham legendas-guia: um esboço do que falar em cada momento, que **não entra no vídeo final**. Elas ficam no `cenas.py`, antes da animação que a fala acompanha:
+
+```python
+legenda(self, 'Pra escrever 23, eles desenhavam dois arcos e três traços.')
+self.play(...)
+```
+
+A animação espera a fala: antes da próxima legenda e antes de qualquer `FadeOut`, a cena faz um `wait` até a fala caber no tempo (2,5 palavras por segundo). O `Video.mp4` continua sem legenda; o Manim grava as falas no `Video.srt`, e `./run.sh render <pasta> --legenda` gera o `<nome>_<qualidade>_legendado.mp4`, com a legenda desenhada na tela, para gravar a narração olhando para ela.
 
 Assets: `ASSETS = Path(__file__).parent / 'assets'` e `SVGMobject(ASSETS / 'logo.svg')`, para funcionar de qualquer diretório e para o `checagens.py` conferir que o arquivo existe.
 
@@ -124,10 +145,10 @@ Assets: `ASSETS = Path(__file__).parent / 'assets'` e `SVGMobject(ASSETS / 'logo
 2. **Cenas**, de um destes dois jeitos:
    - **Roteiro próprio:** escrever o `video.md` em blocos `## Cena: NomeDaClasse`, cada um com **Narração** e **Visual**.
    - **Seguindo o artigo:** o Claude lê o artigo e propõe o `plano.md` (blocos `## Cena:` com **Artigo** e **Visual**); o autor ajusta e aprova antes de qualquer animação.
-3. **Animar:** uma classe por cena em `cenas.py`, uma cena por vez. O Claude renderiza a prévia em 16:9 e 9:16, o autor dirige (aponta o que mudar) e só se passa à próxima cena depois da aprovação.
-4. **Gravar e editar** fora do repositório; renderizar as cenas com `--alta`.
+3. **Animar:** uma `Parte` por bloco `## Cena:` em `cenas.py`, dentro do vídeo único. O Claude renderiza o vídeo em 16:9, o autor dirige (aponta o que mudar) e só se passa à próxima parte depois da aprovação.
+4. **Gravar e editar** fora do repositório; renderizar o vídeo com `--alta` (e, se houver legendas-guia, `--legenda` para gravar olhando para elas).
 5. **Publicar:** preencher `data` e `youtube`, `status: publicado`.
-6. **Cortes:** planejar em `cortes.md` e renderizar as cenas com `--vertical --alta`.
+6. **Cortes:** só depois do vídeo longo pronto; planejar em `cortes.md` e fazer em 9:16.
 
 ## Checagens
 
@@ -135,8 +156,8 @@ Assets: `ASSETS = Path(__file__).parent / 'assets'` e `SVGMobject(ASSETS / 'logo
 ./run.sh check _2026/axiomas
 ```
 
-Verifica o frontmatter e o `status`, se cada `## Cena:` tem classe em `cenas.py` (e vice-versa), se as cenas de `cortes.md` existem, se os arquivos de `assets/` citados em `cenas.py` existem e se sobrou algum lembrete (`TODO`, `(exemplo)`, `(adicionar visual)`). Sai com código 1 se encontrar erro.
+Verifica o frontmatter e o `status`, se cada `## Cena:` tem uma `Parte` em `cenas.py` (e vice-versa, na mesma ordem), se as cenas de `cortes.md` existem, se os arquivos de `assets/` citados em `cenas.py` existem e se sobrou algum lembrete (`TODO`, `(exemplo)`, `(adicionar visual)`). Sai com código 1 se encontrar erro.
 
 ## Atualizar o Manim
 
-As versões ficam fixadas no `requirements.txt` para uma atualização não quebrar cenas antigas. Para atualizar: trocar as versões, rodar `./run.sh install` e renderizar de novo as cenas dos vídeos antigos antes de commitar.
+As versões ficam fixadas no `requirements.txt` para uma atualização não quebrar cenas antigas. Para atualizar: trocar as versões, rodar `./run.sh install` e renderizar de novo os vídeos antigos antes de commitar.

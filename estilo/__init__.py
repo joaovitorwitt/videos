@@ -40,6 +40,8 @@ from .formato import (
     ponto,
     vertical,
 )
+from .legendas import esperar_fala, legenda
+from .partes import Parte, VideoCompleto
 from .tex import TEX_PTBR
 
 config.tex_template = TEX_PTBR
@@ -81,4 +83,10 @@ __all__ = [
     'CartaoTitulo',
     'abertura',
     'encerramento',
+    # legendas-guia (não entram no vídeo final)
+    'legenda',
+    'esperar_fala',
+    # um vídeo, uma cena
+    'Parte',
+    'VideoCompleto',
 ]

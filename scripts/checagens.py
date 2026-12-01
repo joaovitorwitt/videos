@@ -170,9 +170,10 @@ def nome_base(no):
 
 
 def ler_classes_de_cena(arvore):
-    """Classes de cena: herdam de algo terminado em "Scene" (Scene, MovingCameraScene...)
-    ou de outra classe de cena do mesmo arquivo. Classes que começam com "_" são
-    auxiliares e ficam de fora.
+    """Classes de cena: herdam de Parte, de algo terminado em "Scene" (Scene,
+    MovingCameraScene...) ou de outra classe de cena do mesmo arquivo. Classes que
+    começam com "_" são auxiliares e ficam de fora, assim como a que herda de
+    VideoCompleto (o vídeo inteiro, que junta as partes).
     """
     classes = {no.name: no for no in arvore.body if isinstance(no, ast.ClassDef)}
     de_cena = set()
@@ -183,7 +184,9 @@ def ler_classes_de_cena(arvore):
             if nome in de_cena:
                 continue
             bases = [nome_base(b) for b in no.bases]
-            if any(b.endswith('Scene') or b in de_cena for b in bases):
+            if 'VideoCompleto' in bases:
+                continue
+            if any(b.endswith('Scene') or b == 'Parte' or b in de_cena for b in bases):
                 de_cena.add(nome)
                 mudou = True
     return {nome: classes[nome].lineno for nome in de_cena if not nome.startswith('_')}
@@ -357,6 +360,14 @@ def main():
                     erros.append(
                         f'cenas.py, linha {n}: classe "{nome}" não aparece em {fonte_cenas}'
                     )
+            # As partes rodam na ordem em que aparecem no arquivo (estilo/partes.py).
+            ordem_codigo = [c for c, _ in sorted(classes.items(), key=lambda x: x[1])]
+            ordem_roteiro = [c for c in cenas if c in classes]
+            if [c for c in ordem_codigo if c in cenas] != ordem_roteiro:
+                avisos.append(
+                    f'as classes de cenas.py não estão na ordem de {fonte_cenas} '
+                    '(o vídeo segue a ordem do arquivo)'
+                )
             for caminho, n in ler_assets(arvore):
                 if not (pasta / caminho).exists():
                     erros.append(

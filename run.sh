@@ -24,8 +24,8 @@ uso() {
     echo "Uso:"
     echo "  ./run.sh install"
     echo "  ./run.sh new_video <diretório> <título>     (ex.: ./run.sh new_video _2026 axiomas)"
-    echo "  ./run.sh render <pasta ou arquivo .py> <Cena> [--alta] [--vertical]"
-    echo "  ./run.sh completo <pasta> [--alta] [--vertical]   (todas as cenas, na ordem, num mp4 só)"
+    echo "  ./run.sh render <pasta> [Parte] [--alta] [--legenda] [--vertical]"
+    echo "      sem Parte, renderiza o vídeo inteiro (cena Video)"
     echo "  ./run.sh check <pasta>"
     echo "  ./run.sh lint"
 }
@@ -60,10 +60,16 @@ case $1 in
     render)
 
     alvo="${2%/}"
-    cena="$3"
-    if [[ -z ${alvo} || -z ${cena} ]]; then
+    if [[ -z ${alvo} ]]; then
         uso
         exit 1
+    fi
+    # A cena padrão é o vídeo inteiro; uma Parte sozinha serve só para teste rápido.
+    cena=Video
+    opcoes=("${@:3}")
+    if [[ -n $3 && $3 != --* ]]; then
+        cena="$3"
+        opcoes=("${@:4}")
     fi
     if [[ -d ${alvo} ]]; then
         arquivo="${alvo}/cenas.py"
@@ -79,83 +85,55 @@ case $1 in
 
     alta=0
     vertical=0
-    for opcao in "${@:4}"; do
+    legenda=0
+    for opcao in "${opcoes[@]}"; do
         case ${opcao} in
             --alta) alta=1 ;;
             --vertical) vertical=1 ;;
+            --legenda) legenda=1 ;;
             *) echo "Opção desconhecida: ${opcao}"; uso; exit 1 ;;
         esac
     done
 
+    # O Manim grava em <saída>/videos/<arquivo>/<altura>p<fps>/<Cena>.mp4.
     args=()
     if (( vertical )); then
         saida="${saida}/vertical"
         if (( alta )); then
             args+=(-r "${FINAL_VERTICAL}")
+            qualidade="${FINAL_VERTICAL#*,}p60"
         else
             args+=(-r "${PREVIA_VERTICAL}" --fps "${PREVIA_FPS}")
+            qualidade="${PREVIA_VERTICAL#*,}p${PREVIA_FPS}"
         fi
     else
         saida="${saida}/horizontal"
-        if (( ! alta )); then
+        if (( alta )); then
+            qualidade="1080p60"   # do manim.cfg
+        else
             args+=(-r "${PREVIA_HORIZONTAL}" --fps "${PREVIA_FPS}")
+            qualidade="${PREVIA_HORIZONTAL#*,}p${PREVIA_FPS}"
         fi
     fi
 
-    manim render "${args[@]}" --media_dir "${saida}" "${arquivo}" "${cena}"
+    # "python -m manim" em vez do manim.exe do venv, que o Windows às vezes bloqueia.
+    python -m manim render "${args[@]}" --media_dir "${saida}" "${arquivo}" "${cena}" || exit 1
 
-    ;;
-
-    completo)
-
-    # Renderiza todas as cenas na ordem do roteiro e junta num único mp4.
-    # As cenas que não mudaram saem rápido, porque o Manim reaproveita o cache.
-    pasta="${2%/}"
-    if [[ ! -d ${pasta} ]]; then
-        uso
-        exit 1
-    fi
-    cenas="$(python scripts/completo.py cenas "${pasta}")" || exit 1
-
-    alta=0
-    vertical=0
-    for opcao in "${@:3}"; do
-        case ${opcao} in
-            --alta) alta=1 ;;
-            --vertical) vertical=1 ;;
-            *) echo "Opção desconhecida: ${opcao}"; uso; exit 1 ;;
-        esac
-    done
-
-    # O Manim grava em .../videos/cenas/<altura>p<fps>/; repete aqui as resoluções do render.
-    if (( vertical )); then
-        orientacao=vertical
-        if (( alta )); then qualidade="${FINAL_VERTICAL#*,}p60"; else qualidade="${PREVIA_VERTICAL#*,}p${PREVIA_FPS}"; fi
+    # O Manim grava num caminho fundo; o vídeo inteiro é copiado para a pasta do vídeo
+    # (ex.: media/_2026/axiomas/axiomas_480p15.mp4), com nome fácil de achar.
+    video="${saida}/videos/$(basename "${arquivo}" .py)/${qualidade}/${cena}.mp4"
+    if [[ ${cena} == Video ]]; then
+        final="$(dirname "${saida}")/$(basename "$(dirname "${saida}")")_${qualidade}"
+        cp "${video}" "${final}.mp4" || exit 1
+        [[ -f ${video%.mp4}.srt ]] && cp "${video%.mp4}.srt" "${final}.srt"
     else
-        orientacao=horizontal
-        if (( alta )); then qualidade="1080p60"; else qualidade="${PREVIA_HORIZONTAL#*,}p${PREVIA_FPS}"; fi
+        final="${video%.mp4}"
     fi
-
-    # No Windows o Python imprime as linhas com \r\n; o \r sobraria no nome da cena.
-    cenas="${cenas//$'\r'/}"
-    total=$(echo "${cenas}" | wc -l)
-    log="media/${pasta}/completo.log"
-    mkdir -p "media/${pasta}"
-    n=0
-    while read -r cena; do
-        n=$((n + 1))
-        echo "[${n}/${total}] ${cena}"
-        # stdin vazio: se algo der errado, o Manim não fica esperando uma escolha.
-        "$0" render "${pasta}" "${cena}" "${@:3}" < /dev/null > "${log}" 2>&1 || {
-            echo "Falhou ao renderizar ${cena} (log em ${log})."
-            exit 1
-        }
-    done <<< "${cenas}"
-
-    nome="$(basename "${pasta}")"
-    python scripts/completo.py juntar "${pasta}" \
-        "media/${pasta}/${orientacao}/videos/cenas/${qualidade}" \
-        "media/${pasta}/${orientacao}/${nome}_completo_${qualidade}.mp4"
+    echo "Vídeo: ${final}.mp4"
+    if (( legenda )); then
+        # Cópia com as legendas-guia na tela, para gravar a narração (não é o vídeo final).
+        python scripts/legendar.py "${final}.mp4" "${final}.srt" "${final}_legendado.mp4" || exit 1
+    fi
 
     ;;
 
