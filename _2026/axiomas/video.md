@@ -2,7 +2,7 @@
 titulo: "Por que 2 + 3 é igual a 3 + 2? Os axiomas por trás da aritmética"
 artigo: "_2026/axiomas"
 serie: "matematica-basica"
-status: ideia
+status: animando
 duracao_alvo: 
 data: ""
 youtube: ""
