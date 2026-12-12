@@ -15,25 +15,34 @@ Ritmo: a animação espera a fala. Antes da próxima legenda, e antes de qualque
 play com FadeOut (quando algo sai da tela), a cena faz um wait até a fala atual
 caber no tempo, estimado em PALAVRAS_POR_SEGUNDO. Assim o que está na tela não
 some no meio da explicação.
+
+E a fala não espera a animação: com legendas ativas, um wait nunca passa do fim da
+fala atual (só deixa um RESPIRO curto). As pausas do código, pensadas antes da
+narração, não viram tempo morto em que o autor teria de ficar calado.
 """
 
 from manim import FadeOut
 
-PALAVRAS_POR_SEGUNDO = 2.5
-PAUSA = 0.3  # respiro depois de cada fala
+PALAVRAS_POR_SEGUNDO = 2.8  # ritmo de conversa
+PAUSA = 0.2  # respiro depois de cada fala
+RESPIRO = 0.3  # maior wait permitido depois que a fala já acabou
 
 
 def duracao_da_fala(texto):
     return len(texto.split()) / PALAVRAS_POR_SEGUNDO + PAUSA
 
 
+def _falta(cena):
+    """Quanto tempo ainda falta para a última legenda terminar de ser falada."""
+    inicio, texto = cena._legendas[-1]
+    return inicio + duracao_da_fala(texto) - cena.time
+
+
 def esperar_fala(cena):
     """Espera (wait) até a última legenda ter tido tempo de ser falada."""
-    falas = cena.__dict__.get('_legendas')
-    if not falas:
+    if not cena.__dict__.get('_legendas'):
         return
-    inicio, texto = falas[-1]
-    falta = inicio + duracao_da_fala(texto) - cena.time
+    falta = _falta(cena)
     if falta > 0.05:
         cena.wait(falta)
 
@@ -73,5 +82,17 @@ def _preparar(cena, falas):
                 )
         tear_down()
 
+    # Um wait do código dura no máximo até o fim da fala atual (ou RESPIRO, se ela
+    # já acabou). Os waits com stop_condition ficam como estão.
+    wait = cena.wait
+
+    def wait_sem_tempo_morto(duration=1.0, *args, **kwargs):
+        if args or kwargs.get('stop_condition'):
+            return wait(duration, *args, **kwargs)
+        duracao = min(duration, max(_falta(cena), RESPIRO))
+        if duracao > 0.01:
+            wait(duracao, **kwargs)
+
     cena.play = play_esperando_a_fala
+    cena.wait = wait_sem_tempo_morto
     cena.tear_down = registrar_legendas

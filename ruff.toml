@@ -19,6 +19,7 @@ ignore = [
 [lint.per-file-ignores]
 "_20*/**/*.py" = ["F403", "F405"]
 "_templates/*.py" = ["F403", "F405"]
+"estilo/pecas.py" = ["F403", "F405"]
 
 [lint.flake8-quotes]
 inline-quotes = "single"

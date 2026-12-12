@@ -7,7 +7,7 @@ Alguns vídeos vêm de artigos do repositório [`articles`](https://github.com/j
 ## Organização
 
 - `_<ano>/<nome_curto>/`: um vídeo por pasta, com `video.md` (frontmatter + roteiro), `plano.md` (cenas tiradas do artigo, quando não há roteiro), `cenas.py`, `cortes.md` e `assets/`.
-- `estilo/`: identidade visual compartilhada (cores, TexTemplate em pt-BR, formato 16:9/9:16, componentes).
+- `estilo/`: identidade visual compartilhada (cores, TexTemplate em pt-BR, formato 16:9/9:16, componentes), as peças de tela comuns aos vídeos (`pecas.py`: cabeçalho, notas, fórmulas, reta, enunciados), as legendas-guia e a cena `Video` que junta as partes.
 - `_templates/`: modelos de `video.md`, `plano.md`, `cenas.py` e `cortes.md`, copiados pelo `./run.sh new_video`.
 - `scripts/checagens.py`: checagens automáticas, sem IA.
 - `.claude/skills/`: a skill `novo-video` do Claude Code.
@@ -135,7 +135,7 @@ legenda(self, 'Pra escrever 23, eles desenhavam dois arcos e três traços.')
 self.play(...)
 ```
 
-A animação espera a fala: antes da próxima legenda e antes de qualquer `FadeOut`, a cena faz um `wait` até a fala caber no tempo (2,5 palavras por segundo). O `Video.mp4` continua sem legenda; o Manim grava as falas no `Video.srt`, e `./run.sh render <pasta> --legenda` gera o `<nome>_<qualidade>_legendado.mp4`, com a legenda desenhada na tela, para gravar a narração olhando para ela.
+A animação espera a fala: antes da próxima legenda e antes de qualquer `FadeOut`, a cena faz um `wait` até a fala caber no tempo (2,8 palavras por segundo, ritmo de conversa); e um `wait` do código nunca passa do fim da fala, para não sobrar tempo morto. O `Video.mp4` continua sem legenda; o Manim grava as falas no `Video.srt`, e `./run.sh render <pasta> --legenda` gera o `<nome>_<qualidade>_legendado.mp4`, com a legenda desenhada na tela, para gravar a narração olhando para ela.
 
 Assets: `ASSETS = Path(__file__).parent / 'assets'` e `SVGMobject(ASSETS / 'logo.svg')`, para funcionar de qualquer diretório e para o `checagens.py` conferir que o arquivo existe.
 

@@ -42,7 +42,7 @@ Em alguns vídeos o autor pede legendas para guiar a gravação da narração. E
 
 - Só quando o autor pedir. Elas não substituem o roteiro e não vão para o `video.md`.
 - Ficam em `cenas.py`, com `legenda(self, 'texto')` (de `estilo.legendas`) antes da animação que a fala acompanha. Cada legenda fica até a próxima ou até o fim do vídeo.
-- **A animação espera a fala**: antes da próxima legenda e antes de qualquer `FadeOut`, a cena faz um `wait` até a fala atual caber no tempo (2,5 palavras por segundo). Então o ritmo do vídeo segue a narração, e o que está na tela não some no meio da explicação.
+- **A animação espera a fala**: antes da próxima legenda e antes de qualquer `FadeOut`, a cena faz um `wait` até a fala atual caber no tempo (2,8 palavras por segundo, ritmo de conversa); e um `wait` do código nunca passa do fim da fala, para não sobrar tempo morto. Então o ritmo do vídeo segue a narração, e o que está na tela não some no meio da explicação.
 - O conteúdo sai do artigo (ou do roteiro), mas o tom é de **fala**, não de leitura: frases curtas, "a gente", "pra", "tá", perguntas para o espectador, contas ditas como se fala ("3 mais 5 dá 8"). Nada que soe como alguém lendo um texto pronto.
 - O vídeo renderizado continua sem legenda; o Manim só grava as falas num `.srt`. O `./run.sh render <pasta> --legenda` gera também `media/<pasta>/<nome>_<qualidade>_legendado.mp4`, com a legenda na tela, para o autor gravar olhando para ela.
 

@@ -42,6 +42,20 @@ from .formato import (
 )
 from .legendas import esperar_fala, legenda
 from .partes import Parte, VideoCompleto
+from .pecas import (
+    cabecalho,
+    enunciado,
+    formula,
+    limpar,
+    linhas,
+    no_espaco,
+    nota,
+    passos_com_razao,
+    quebrado,
+    reta,
+    riscar,
+    rotulo_parte,
+)
 from .tex import TEX_PTBR
 
 config.tex_template = TEX_PTBR
@@ -89,4 +103,17 @@ __all__ = [
     # um vídeo, uma cena
     'Parte',
     'VideoCompleto',
+    # peças de tela (estilo/pecas.py)
+    'cabecalho',
+    'quebrado',
+    'nota',
+    'linhas',
+    'no_espaco',
+    'riscar',
+    'limpar',
+    'formula',
+    'reta',
+    'enunciado',
+    'rotulo_parte',
+    'passos_com_razao',
 ]
