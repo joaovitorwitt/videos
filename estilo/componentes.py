@@ -9,12 +9,10 @@ from manim import DOWN, RIGHT, FadeIn, FadeOut, Scene, Text, VGroup, Write
 from .cores import DESTAQUE, TEXTO, TEXTO_SUAVE
 from .formato import caber, conforme
 
-FONTE = ''  # vazio = fonte padrão do Pango; trocar quando a identidade visual estiver definida
+FONTE = 'Georgia'  # padrão de todo Text; a fonte não vai para o git
 
 
 def _texto(conteudo, font_size, color, **kwargs):
-    if FONTE:
-        kwargs.setdefault('font', FONTE)
     return Text(conteudo, font_size=font_size, color=color, **kwargs)
 
 

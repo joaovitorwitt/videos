@@ -7,16 +7,17 @@ Uso em cenas.py:
 
 Importar o pacote aplica os padrões do canal ao Manim:
 - o TexTemplate em pt-BR passa a ser o padrão de Tex e MathTex;
+- a fonte de componentes.FONTE passa a ser o padrão de todo Text;
 - a cor de fundo passa a ser cores.FUNDO.
 
 O pacote é encontrado de qualquer pasta porque `./run.sh install` registra a
 raiz do repositório no .venv (arquivo videos.pth).
 """
 
-from manim import config
+from manim import Text, config
 
 from . import cores, formato
-from .componentes import CartaoTitulo, Citacao, abertura, encerramento
+from .componentes import FONTE, CartaoTitulo, Citacao, abertura, encerramento
 from .cores import (
     ALERTA,
     CORRETO,
@@ -58,6 +59,7 @@ from .pecas import (
 )
 from .tex import TEX_PTBR
 
+Text.set_default(font=FONTE)
 config.tex_template = TEX_PTBR
 config.background_color = FUNDO
 

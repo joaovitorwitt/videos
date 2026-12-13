@@ -76,6 +76,37 @@ source .venv/Scripts/activate
 manim checkhealth
 ```
 
+## Instalação no WSL2 (Ubuntu 24.04)
+
+Use quando o Windows bloquear o Manim (em 12/2026, o Smart App Control bloqueou uma DLL do `manimpango`). Clone o repositório na pasta do Linux, não em `/mnt/c`, que é bem mais lento; o `.venv` do Linux fica separado do `.venv` do Windows.
+
+```sh
+sudo apt-get update
+sudo apt-get install -y software-properties-common
+sudo add-apt-repository -y ppa:deadsnakes/ppa   # o Ubuntu 24.04 não traz o Python 3.13
+sudo apt-get install -y python3.13 python3.13-venv python3.13-dev build-essential pkg-config git \
+  libcairo2-dev libpango1.0-dev fontconfig texlive texlive-latex-extra texlive-fonts-extra \
+  texlive-fonts-recommended texlive-science texlive-xetex texlive-lang-portuguese \
+  texlive-lang-english texlive-lang-greek dvisvgm cm-super tipa
+```
+
+A fonte dos textos é a Georgia, que vem com o Windows. Copie para o Linux (o arquivo não vai para o git):
+
+```sh
+mkdir -p ~/.local/share/fonts/windows
+cp /mnt/c/Windows/Fonts/georgia*.ttf ~/.local/share/fonts/windows/
+fc-cache -f
+fc-match Georgia   # deve mostrar georgia.ttf
+```
+
+Depois, na pasta do repositório:
+
+```sh
+./run.sh install
+source .venv/bin/activate
+manim checkhealth
+```
+
 ## Uso
 
 ```sh
