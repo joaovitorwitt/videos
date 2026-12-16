@@ -87,7 +87,10 @@ O mesmo do `articles`: estudantes do ensino médio e de vestibular/ENEM, calouro
 
 ## Git
 
-- Trabalhe direto na `main`, sem branches: não há deploy nem usuários afetados por um commit.
+- O trabalho do Claude vai por issue, branch e PR que fecha a issue. O Claude faz o merge quando o CI passa.
+- O autor pode continuar trabalhando direto na `main`: não há deploy nem usuários afetados por um commit.
+- O CI (`.github/workflows/checagens.yml`) roda lint, testes e o `checagens.py` de cada vídeo em todo PR e push na `main`, sem o Manim.
+- Antes do PR: `./run.sh lint`, `./run.sh test` e `./run.sh check <pasta>`.
 
 ## Estrutura
 
@@ -100,7 +103,7 @@ videos/
 ├── requirements.txt          dependências fixadas
 ├── .python-version
 ├── manim.cfg                 padrões do Manim (saída, fundo, resolução final)
-├── run.sh                    install, new_video, render, check, lint
+├── run.sh                    install, new_video, render, check, lint, test
 ├── estilo/                   identidade visual (pacote Python)
 ├── _templates/               video.md, plano.md, cenas.py e cortes.md
 ├── _2026/
@@ -113,6 +116,8 @@ videos/
 ├── scripts/
 │   ├── checagens.py          checagens automáticas (sem IA)
 │   └── legendar.py           desenha as legendas-guia numa cópia do vídeo
+├── tests/                    testes com unittest, que rodam sem o Manim
+├── .github/workflows/        checagens do CI
 └── .claude/skills/
     └── novo-video/SKILL.md
 ```
@@ -148,4 +153,4 @@ Tabela com número do corte, cenas que usa (nomes do roteiro), gancho dos primei
 
 ## Fora do escopo por enquanto
 
-Edição final (DaVinci ou similar), gravação e sincronização da narração, upload automático, GitHub Actions e qualquer mudança no repositório `articles` ou no site.
+Edição final (DaVinci ou similar), gravação e sincronização da narração, upload automático, GitHub Actions além das checagens (nada de instalar o Manim ou renderizar no CI) e qualquer mudança no repositório `articles` ou no site.

@@ -1,0 +1,39 @@
+name: Checagens
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  checagens:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version-file: .python-version
+
+      # Sem o Manim: só o que o lint, os testes e as checagens usam, nas versões do requirements.txt.
+      - name: Dependências
+        run: |
+          grep -E '^(ruff|av|numpy|pillow|srt)==' requirements.txt > /tmp/requirements-ci.txt
+          python -m pip install -r /tmp/requirements-ci.txt
+
+      - name: Lint
+        run: bash run.sh lint
+
+      - name: Testes
+        run: bash run.sh test
+
+      - name: Checagens dos vídeos
+        run: |
+          falhou=0
+          for pasta in _20*/*/; do
+            [[ -f ${pasta}video.md ]] || continue
+            bash run.sh check "${pasta%/}" || falhou=1
+          done
+          exit $falhou
