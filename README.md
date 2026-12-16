@@ -117,6 +117,7 @@ manim checkhealth
 ./run.sh render <pasta> <Parte>              # só uma parte, para um teste rápido
 ./run.sh check <pasta>                       # scripts/checagens.py
 ./run.sh lint                                # ruff
+./run.sh test                                # testes em tests/ (não precisam do Manim)
 ```
 
 `<pasta>` é a pasta do vídeo (usa o `cenas.py` dela) ou um arquivo `.py`. O vídeo inteiro sai em `media/<pasta>/<nome>_<qualidade>.mp4` (ex.: `media/_2026/axiomas/axiomas_480p15.mp4`), com o `.srt` e, com `--legenda`, o `_legendado.mp4` ao lado, fora do git. (Existe também `--vertical`, para os cortes em 9:16, que só são feitos depois do vídeo longo pronto.)
@@ -188,6 +189,16 @@ Assets: `ASSETS = Path(__file__).parent / 'assets'` e `SVGMobject(ASSETS / 'logo
 ```
 
 Verifica o frontmatter e o `status`, se cada `## Cena:` tem uma `Parte` em `cenas.py` (e vice-versa, na mesma ordem), se as cenas de `cortes.md` existem, se os arquivos de `assets/` citados em `cenas.py` existem e se sobrou algum lembrete (`TODO`, `(exemplo)`, `(adicionar visual)`). Sai com código 1 se encontrar erro.
+
+## Testes e CI
+
+```sh
+./run.sh test
+```
+
+Os testes (em `tests/`, com `unittest`) cobrem o ritmo das legendas-guia, o `checagens.py` e o `legendar.py`, sem precisar do Manim. O GitHub Actions roda o lint, os testes e o `checagens.py` de cada vídeo em todo PR e push na `main`; ele não renderiza nada.
+
+O trabalho do Claude vai por issue, branch e PR, com merge quando o CI passa. O autor pode continuar trabalhando direto na `main`.
 
 ## Atualizar o Manim
 
