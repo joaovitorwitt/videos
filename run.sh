@@ -28,6 +28,7 @@ uso() {
     echo "      sem Parte, renderiza o vídeo inteiro (cena Video)"
     echo "  ./run.sh check <pasta>"
     echo "  ./run.sh lint"
+    echo "  ./run.sh test"
 }
 
 case $1 in
@@ -168,6 +169,12 @@ case $1 in
     lint)
 
     ruff check . && ruff format --check .
+
+    ;;
+
+    test)
+
+    python -m unittest discover -s tests -v
 
     ;;
 
