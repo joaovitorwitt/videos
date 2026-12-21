@@ -1,7 +1,7 @@
 target-version = "py313"
 
-# Skills de terceiros, copiadas sem alteração além do caminho (ver .claude/instagram-agent-skill.md).
-extend-exclude = [".claude/skills/ig-*"]
+# Skills de terceiros, copiadas com pouca alteração (ver .claude/instagram-agent-skill.md e .claude/last30days.md).
+extend-exclude = [".claude/skills/ig-*", ".claude/skills/last30days"]
 
 [lint]
 select = [
