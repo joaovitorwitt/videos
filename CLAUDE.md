@@ -85,7 +85,7 @@ O mesmo do `articles`: estudantes do ensino médio e de vestibular/ENEM, calouro
 - Exceção: mensagens de commit em **inglês** e sem linha `Co-Authored-By` ou outra atribuição.
 - Classes de cena em PascalCase, podendo ser em português (ex.: `AxiomaDaSoma`).
 
-## Skills do Instagram
+## Skills do Instagram e Last 30 Days
 
 As skills `ig-*` (em `.claude/skills/`, cópia fixada; ver `.claude/instagram-agent-skill.md`) ajudam nos vídeos **curtos**, depois que o vídeo longo existe e para o João decidir o que gravar.
 
@@ -94,6 +94,12 @@ As skills `ig-*` (em `.claude/skills/`, cópia fixada; ver `.claude/instagram-ag
 - A voz do João fica em `.claude/instagram/voice.md`, preenchida por ele; sem ela, não invente voz nem números.
 - Nunca publicam, comentam nem mandam mensagem por ele, e não rodam nas tarefas automáticas: só numa sessão com o João.
 - Não atualize a cópia sem ele pedir.
+
+A skill `/last30days` (`.claude/last30days.md`) pesquisa o que se discute sobre o tema de um vídeo longo, para achar lacunas e fatos. Ela **não decide o que fazer**: a personalidade vem antes da tendência.
+
+- Só roda quando o João digitar `/last30days`, numa sessão com ele.
+- Não rode o assistente de configuração nem instale CLIs (`npx`, `brew`); não use chaves de API nem cookies do navegador. Se a skill pedir, recuse e avise o João.
+- Fato que vá para um vídeo precisa de fonte oficial; resultado de rede social é só pista.
 
 ## Git
 
