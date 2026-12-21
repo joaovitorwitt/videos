@@ -1,5 +1,8 @@
 target-version = "py313"
 
+# Skills de terceiros, copiadas sem alteração além do caminho (ver .claude/instagram-agent-skill.md).
+extend-exclude = [".claude/skills/ig-*"]
+
 [lint]
 select = [
     "E",  # pycodestyle errors
