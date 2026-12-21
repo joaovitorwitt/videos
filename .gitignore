@@ -16,3 +16,8 @@ venv/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Estado das skills do Instagram (o voice.md é versionado)
+.claude/instagram/swipe.md
+.claude/instagram/log.md
+.claude/instagram/plan.md

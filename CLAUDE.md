@@ -85,6 +85,16 @@ O mesmo do `articles`: estudantes do ensino médio e de vestibular/ENEM, calouro
 - Exceção: mensagens de commit em **inglês** e sem linha `Co-Authored-By` ou outra atribuição.
 - Classes de cena em PascalCase, podendo ser em português (ex.: `AxiomaDaSoma`).
 
+## Skills do Instagram
+
+As skills `ig-*` (em `.claude/skills/`, cópia fixada; ver `.claude/instagram-agent-skill.md`) ajudam nos vídeos **curtos**, depois que o vídeo longo existe e para o João decidir o que gravar.
+
+- Elas **propõem opções** (ganchos, estrutura, legenda, cortes). O texto final e o roteiro são do João, na voz dele: o Claude não escreve nem edita o `video.md` com elas.
+- O resultado vai para arquivos à parte (`cortes.md`, `curtos.md` da pasta do vídeo), nunca para o `video.md`.
+- A voz do João fica em `.claude/instagram/voice.md`, preenchida por ele; sem ela, não invente voz nem números.
+- Nunca publicam, comentam nem mandam mensagem por ele, e não rodam nas tarefas automáticas: só numa sessão com o João.
+- Não atualize a cópia sem ele pedir.
+
 ## Git
 
 - O trabalho do Claude vai por issue, branch e PR que fecha a issue. O Claude faz o merge quando o CI passa.
